@@ -1,6 +1,6 @@
 ========================================
 Matmul CPU benchmark results
-Generated: Thu Nov 26 02:59:11 EST 2026
+Generated: Thu Nov 26 03:49:47 EST 2026
 ========================================
 Machine:  Apple M5, 4P+6E cores, 16 GB
 OpenMP threads: default (10)
@@ -10,6 +10,7 @@ SDK:      26.5
 -mcpu=native target-cpu: apple-m4
 Python:   3.14.4 arm64 (/Users/arunreddy/matmul-cpu/.venv/bin/python)
 NumPy:    2.5.5 BLAS: accelerate
+PyTorch:  2.15.0 CPU threads: 4 MPS: True
 ========================================
 
 --- 1.cpp (1) ---
@@ -18,18 +19,18 @@ Running...
 Unable to determine clock rate from sysctl: hw.cpufrequency: No such file or directory
 This does not affect benchmark measurements, only the metadata output.
 ***WARNING*** Failed to set thread affinity. Estimated CPU frequency may be incorrect.
-2026-11-26T02:59:12-05:00
+2026-11-26T03:49:50-05:00
 Running /Users/arunreddy/matmul-cpu/build/bench_1
 Run on (10 X 24 MHz CPU s)
 CPU Caches:
   L1 Data 64 KiB
   L1 Instruction 128 KiB
   L2 Unified 6144 KiB (x10)
-Load Average: 7.60, 6.91, 6.22
+Load Average: 2.47, 2.15, 1.92
 ------------------------------------------------------------------------------
 Benchmark                    Time             CPU   Iterations UserCounters...
 ------------------------------------------------------------------------------
-BM_MatmulNaive_1024       3178 ms         3177 ms            1 FLOP/s=676M/s
+BM_MatmulNaive_1024       3108 ms         3106 ms            1 FLOP/s=691.504M/s
 Done: 1.cpp
 
 --- 2.cpp (2) ---
@@ -38,18 +39,18 @@ Running...
 Unable to determine clock rate from sysctl: hw.cpufrequency: No such file or directory
 This does not affect benchmark measurements, only the metadata output.
 ***WARNING*** Failed to set thread affinity. Estimated CPU frequency may be incorrect.
-2026-11-26T02:59:17-05:00
+2026-11-26T03:49:54-05:00
 Running /Users/arunreddy/matmul-cpu/build/bench_2
 Run on (10 X 24 MHz CPU s)
 CPU Caches:
   L1 Data 64 KiB
   L1 Instruction 128 KiB
   L2 Unified 6144 KiB (x10)
-Load Average: 7.07, 6.81, 6.19
+Load Average: 2.51, 2.16, 1.93
 ---------------------------------------------------------------------------------------
 Benchmark                             Time             CPU   Iterations UserCounters...
 ---------------------------------------------------------------------------------------
-BM_MatmulNaive_Template_1024       3216 ms         3214 ms            1 FLOP/s=668.172M/s
+BM_MatmulNaive_Template_1024       3142 ms         3139 ms            1 FLOP/s=684.089M/s
 Done: 2.cpp
 
 --- 3.cpp (3) ---
@@ -58,18 +59,18 @@ Running...
 Unable to determine clock rate from sysctl: hw.cpufrequency: No such file or directory
 This does not affect benchmark measurements, only the metadata output.
 ***WARNING*** Failed to set thread affinity. Estimated CPU frequency may be incorrect.
-2026-11-26T02:59:22-05:00
+2026-11-26T03:49:59-05:00
 Running /Users/arunreddy/matmul-cpu/build/bench_3
 Run on (10 X 24 MHz CPU s)
 CPU Caches:
   L1 Data 64 KiB
   L1 Instruction 128 KiB
   L2 Unified 6144 KiB (x10)
-Load Average: 6.58, 6.71, 6.16
+Load Average: 2.39, 2.14, 1.92
 ---------------------------------------------------------------------------------------
 Benchmark                             Time             CPU   Iterations UserCounters...
 ---------------------------------------------------------------------------------------
-BM_MatmulNaive_Template_1024       1124 ms         1123 ms            1 FLOP/s=1.91224G/s
+BM_MatmulNaive_Template_1024       1111 ms         1106 ms            1 FLOP/s=1.94106G/s
 Done: 3.cpp
 
 --- 4.cpp (4) ---
@@ -78,18 +79,18 @@ Running...
 Unable to determine clock rate from sysctl: hw.cpufrequency: No such file or directory
 This does not affect benchmark measurements, only the metadata output.
 ***WARNING*** Failed to set thread affinity. Estimated CPU frequency may be incorrect.
-2026-11-26T02:59:24-05:00
+2026-11-26T03:50:01-05:00
 Running /Users/arunreddy/matmul-cpu/build/bench_4
 Run on (10 X 24 MHz CPU s)
 CPU Caches:
   L1 Data 64 KiB
   L1 Instruction 128 KiB
   L2 Unified 6144 KiB (x10)
-Load Average: 6.14, 6.62, 6.13
+Load Average: 2.44, 2.16, 1.93
 ------------------------------------------------------------------------------------
 Benchmark                          Time             CPU   Iterations UserCounters...
 ------------------------------------------------------------------------------------
-BM_MatmulRegisterAcc_1024       1116 ms         1116 ms            1 FLOP/s=1.92471G/s
+BM_MatmulRegisterAcc_1024       1113 ms         1109 ms            1 FLOP/s=1.93649G/s
 Done: 4.cpp
 
 --- 5.cpp (5) ---
@@ -98,18 +99,18 @@ Running...
 Unable to determine clock rate from sysctl: hw.cpufrequency: No such file or directory
 This does not affect benchmark measurements, only the metadata output.
 ***WARNING*** Failed to set thread affinity. Estimated CPU frequency may be incorrect.
-2026-11-26T02:59:27-05:00
+2026-11-26T03:50:04-05:00
 Running /Users/arunreddy/matmul-cpu/build/bench_5
 Run on (10 X 24 MHz CPU s)
 CPU Caches:
   L1 Data 64 KiB
   L1 Instruction 128 KiB
   L2 Unified 6144 KiB (x10)
-Load Average: 6.14, 6.62, 6.13
+Load Average: 2.44, 2.16, 1.93
 ---------------------------------------------------------------------------------------------
 Benchmark                                   Time             CPU   Iterations UserCounters...
 ---------------------------------------------------------------------------------------------
-BM_MatmulLoopOrderRegisterAcc_1024       59.7 ms         59.7 ms           11 FLOP/s=35.9629G/s
+BM_MatmulLoopOrderRegisterAcc_1024       60.0 ms         59.9 ms           10 FLOP/s=35.8232G/s
 Done: 5.cpp
 
 --- 6.cpp (6) ---
@@ -118,18 +119,18 @@ Running...
 Unable to determine clock rate from sysctl: hw.cpufrequency: No such file or directory
 This does not affect benchmark measurements, only the metadata output.
 ***WARNING*** Failed to set thread affinity. Estimated CPU frequency may be incorrect.
-2026-11-26T02:59:29-05:00
+2026-11-26T03:50:06-05:00
 Running /Users/arunreddy/matmul-cpu/build/bench_6
 Run on (10 X 24 MHz CPU s)
 CPU Caches:
   L1 Data 64 KiB
   L1 Instruction 128 KiB
   L2 Unified 6144 KiB (x10)
-Load Average: 5.72, 6.52, 6.10
+Load Average: 2.32, 2.14, 1.92
 ------------------------------------------------------------------------------------------
 Benchmark                                Time             CPU   Iterations UserCounters...
 ------------------------------------------------------------------------------------------
-BM_MatmulTilingRegisterAcc_1024       51.7 ms         51.6 ms           13 FLOP/s=41.6314G/s
+BM_MatmulTilingRegisterAcc_1024       51.6 ms         51.5 ms           11 FLOP/s=41.6827G/s
 Done: 6.cpp
 
 --- 7.cpp (7) ---
@@ -138,25 +139,37 @@ Running...
 Unable to determine clock rate from sysctl: hw.cpufrequency: No such file or directory
 This does not affect benchmark measurements, only the metadata output.
 ***WARNING*** Failed to set thread affinity. Estimated CPU frequency may be incorrect.
-2026-11-26T02:59:31-05:00
+2026-11-26T03:50:08-05:00
 Running /Users/arunreddy/matmul-cpu/build/bench_7
 Run on (10 X 24 MHz CPU s)
 CPU Caches:
   L1 Data 64 KiB
   L1 Instruction 128 KiB
   L2 Unified 6144 KiB (x10)
-Load Average: 5.72, 6.52, 6.10
+Load Average: 2.32, 2.14, 1.92
 ------------------------------------------------------------------------------------------------------------------------------
 Benchmark                                                                    Time             CPU   Iterations UserCounters...
 ------------------------------------------------------------------------------------------------------------------------------
-BM_RowColParallelInnerTilingRegisterAcc_1024/process_time/real_time       14.9 ms          111 ms           51 FLOP/s=144.122G/s
+BM_RowColParallelInnerTilingRegisterAcc_1024/process_time/real_time       13.6 ms          109 ms           53 FLOP/s=158.421G/s
 Done: 7.cpp
 
 --- NumPy matmul (1024×1024 float32) ---
 Iterations: 20  (warmup: 3)
-Time:       1.34 ms  (std: 0.08 ms)
-FLOP/s:     1599.09 G/s
+Time:       1.34 ms  (std: 0.12 ms)
+FLOP/s:     1605.29 G/s
 (Compare with 7.cpp: BM_RowColParallelInnerTilingRegisterAcc_1024)
+
+PyTorch 2.15.0
+--- PyTorch matmul (1024×1024 float32) [CPU, 4 threads] ---
+Iterations: 20  (warmup: 3)
+Time:       1.17 ms  (std: 0.05 ms)
+FLOP/s:     1832.85 G/s
+
+--- PyTorch matmul (1024×1024 float32) [MPS / Apple GPU] ---
+Iterations: 20  (warmup: 3)
+Time:       1.58 ms  (std: 0.50 ms)
+FLOP/s:     1360.21 G/s
+Throughput: 0.78 ms/matmul, 2752.88 G/s  (100 back-to-back, single sync)
 
 ========================================
 All benchmarks finished. Results in: /Users/arunreddy/matmul-cpu/benchmark_results.txt

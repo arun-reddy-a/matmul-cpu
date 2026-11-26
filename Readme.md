@@ -18,13 +18,13 @@ brew install libomp
 - **pkg-config** — optional; for build systems that use it to find benchmark  
 - **libomp** — OpenMP runtime and headers (required for `7.cpp`)
 
-**Python (for NumPy benchmark):** use a virtual environment and install NumPy inside it:
+**Python (for NumPy / PyTorch benchmarks):** use a native arm64 Python (not under Rosetta) in a virtual environment and install NumPy and PyTorch inside it:
 
 ```bash
 cd matmul-cpu
 python3 -m venv .venv
 source .venv/bin/activate   # On Windows: .venv\Scripts\activate
-pip install numpy
+pip install numpy torch
 ```
 
 To run the NumPy benchmark later, activate the same environment (`source .venv/bin/activate`) then run `python3 src/benchmark_numpy_matmul.py` or `./run_all_benchmarks.sh`.
@@ -46,6 +46,7 @@ All source files live in **`src/`**: `src/1.cpp` … `src/7.cpp` and `src/benchm
 - Links `src/7.cpp` with OpenMP (`-lomp` and libomp include/lib paths).
 - Runs each benchmark and appends results to **`benchmark_results.txt`**.
 - Runs **NumPy** matmul via `src/benchmark_numpy_matmul.py` (same 1024×1024 float32) for comparison with `7.cpp`; requires a Python environment with NumPy (see **Prerequisites**).
+- Runs **PyTorch** matmul via `src/benchmark_torch_matmul.py` (same problem) on the **CPU** and on the **MPS** backend (Apple GPU).
 
 ---
 
@@ -55,6 +56,7 @@ All benchmarks and the NumPy script are in **`src/`**:
 
 - **`src/1.cpp`** … **`src/7.cpp`** — C++ implementations (see table below).
 - **`src/benchmark_numpy_matmul.py`** — NumPy matmul benchmark (1024×1024 float32).
+- **`src/benchmark_torch_matmul.py`** — PyTorch matmul benchmark (1024×1024 float32), CPU and MPS.
 
 ## Optimizations by File
 
@@ -72,20 +74,25 @@ All benchmarks and the NumPy script are in **`src/`**:
 
 ## Benchmark Results (Apple M5)
 
-All benchmarks compute **C += A×B** for **1024×1024** float matrices (2·M·N·K ≈ 2.15G FLOPs per run). Times below are from a single run on an Apple M5 (4P+6E cores, 16 GB, macOS 26.5, native arm64), Apple clang 21, Python 3.14 + NumPy 2.5.5 (Accelerate); re-run the script to regenerate `benchmark_results.txt`.
+All benchmarks compute **C += A×B** for **1024×1024** float matrices (2·M·N·K ≈ 2.15G FLOPs per run). Times below are from a single run on an Apple M5 (4P+6E cores, 16 GB, macOS 26.5, native arm64), Apple clang 21, Python 3.14 + NumPy 2.5.5 (Accelerate) + PyTorch 2.15.0; re-run the script to regenerate `benchmark_results.txt`.
 
 | # | Implementation | Time (ms) | CPU (ms) | FLOP/s |
 |---|----------------|-----------|----------|--------|
-| 1 | Vanilla matmul | 3178 | 3177 | 676 M/s |
-| 2 | Vanilla++ (templated) | 3216 | 3214 | 668 M/s |
-| 3 | Vanilla++ + flags | 1124 | 1123 | 1.91 G/s |
-| 4 | Register accumulation | 1116 | 1116 | 1.92 G/s |
-| 5 | Cache-aware loop order | 59.7 | 59.7 | 36.0 G/s |
-| 6 | Cache-aware + inner tiling | 51.7 | 51.6 | 41.6 G/s |
-| 7 | Tiling + OpenMP (multi-thread) | 14.9 | 111 | 144 G/s |
-| — | **NumPy** (`A @ B`, float32) | 1.34 | — | 1599 G/s |
+| 1 | Vanilla matmul | 3108 | 3106 | 692 M/s |
+| 2 | Vanilla++ (templated) | 3142 | 3139 | 684 M/s |
+| 3 | Vanilla++ + flags | 1111 | 1106 | 1.94 G/s |
+| 4 | Register accumulation | 1113 | 1109 | 1.94 G/s |
+| 5 | Cache-aware loop order | 60.0 | 59.9 | 35.8 G/s |
+| 6 | Cache-aware + inner tiling | 51.6 | 51.5 | 41.7 G/s |
+| 7 | Tiling + OpenMP (multi-thread) | 13.6 | 109 | 158 G/s |
+| — | **NumPy** (`A @ B`, float32) | 1.34 | — | 1605 G/s |
+| — | **PyTorch CPU** (`A @ B`, float32) | 1.17 | — | 1833 G/s |
+| — | **PyTorch MPS** (Apple GPU), per call | 1.58 | — | 1360 G/s |
+| — | **PyTorch MPS** (Apple GPU), sustained† | 0.78 | — | 2753 G/s |
 
-*Time*: wall-clock; *CPU*: total CPU time (for C++ benchmarks; for 7, sum across threads). NumPy uses wall-clock only. FLOP/s is reported by each benchmark (wall-clock based for 7).
+*Time*: wall-clock; *CPU*: total CPU time (for C++ benchmarks; for 7, sum across threads). NumPy/PyTorch use wall-clock only (mean of 20 calls). FLOP/s is reported by each benchmark (wall-clock based for 7). †100 matmuls queued back-to-back with a single GPU sync; the per-call MPS time includes ~0.5 ms of CPU→GPU dispatch and sync latency, which is why the GPU loses to the CPU at this size for single calls (at 2048² and above, MPS is clearly faster).
+
+PyTorch CPU and NumPy both call into Apple Accelerate for matmul, so they land in the same range.
 
 We fall short of NumPy mainly because Accelerate (NumPy's BLAS on macOS) runs the multiply on Apple's SME matrix unit, which reaches ~1.6 TFLOP/s even on a single thread — more than all ten cores' NEON units combined. Our kernels also use those NEON units inefficiently: the inner loop loads and stores `C` on every multiply-add, so it is limited by load/store bandwidth rather than arithmetic, whereas optimized BLAS keeps a block of `C` in registers and packs `A`/`B` into cache-friendly panels.
 
@@ -104,7 +111,7 @@ The script reports mean time (ms) and FLOP/s. It is also run automatically at th
 
 ## Summary
 
-Going from the naive implementation (1) to the fully optimized, tiled, and parallel one (7) yields a large speedup (on the order of **~210×** in wall time and FLOP/s in the run above), driven by:
+Going from the naive implementation (1) to the fully optimized, tiled, and parallel one (7) yields a large speedup (on the order of **~230×** in wall time and FLOP/s in the run above), driven by:
 
 1. **Compilation**: templating + `-O3 -mcpu=native -ffast-math`  
 2. **Register usage**: explicit accumulator in the inner loop  

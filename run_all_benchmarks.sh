@@ -42,6 +42,7 @@ echo "========================================" | tee -a "$RESULTS_FILE"
   if [[ -n "$PYTHON" ]]; then
     echo "Python:   $("$PYTHON" -c 'import platform,sys;print(platform.python_version(), platform.machine())') ($PYTHON)"
     "$PYTHON" -c 'import numpy as np; c=np.show_config(mode="dicts"); print("NumPy:   ", np.__version__, "BLAS:", c["Build Dependencies"]["blas"]["name"])' 2>/dev/null || echo "NumPy:    not installed"
+    "$PYTHON" -c 'import torch; print("PyTorch: ", torch.__version__, "CPU threads:", torch.get_num_threads(), "MPS:", torch.backends.mps.is_available())' 2>/dev/null || echo "PyTorch:  not installed"
   fi
 } | tee -a "$RESULTS_FILE"
 echo "========================================" | tee -a "$RESULTS_FILE"
@@ -89,6 +90,9 @@ run_one "7.cpp" "7" "$OPT_FLAGS $OMP_FLAGS" "-L/opt/homebrew/opt/libomp/lib -lom
 echo "" | tee -a "$RESULTS_FILE"
 if [[ -n "$PYTHON" ]]; then
   "$PYTHON" "${SRC_DIR}/benchmark_numpy_matmul.py" 2>&1 | tee -a "$RESULTS_FILE" || true
+  echo "" | tee -a "$RESULTS_FILE"
+  # PyTorch matmul: CPU and MPS (Apple GPU)
+  "$PYTHON" "${SRC_DIR}/benchmark_torch_matmul.py" 2>&1 | tee -a "$RESULTS_FILE" || true
 else
   echo "python3 not found; skip NumPy benchmark" | tee -a "$RESULTS_FILE"
 fi
