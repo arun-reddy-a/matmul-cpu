@@ -22,7 +22,9 @@ template <int rows, int columns, int inners,
 inline void matmulImplRowColParallelInnerTilingRegisterAcc(const float* left,
                                                            const float* right,
                                                            float* result) {
-#pragma omp parallel for shared(result, left, right) default(none) collapse(2) num_threads(8)
+// No num_threads(): use OpenMP's default (all cores; override with OMP_NUM_THREADS).
+// schedule(dynamic) lets faster P-cores pick up more tiles than E-cores.
+#pragma omp parallel for shared(result, left, right) default(none) collapse(2) schedule(dynamic)
   for (int rowTile = 0; rowTile < rows; rowTile += 256) {
     for (int columnTile = 0; columnTile < columns; columnTile += 256) {
       for (int innerTile = 0; innerTile < inners; innerTile += tileSize) {
@@ -88,7 +90,11 @@ static void BM_RowColParallelInnerTilingRegisterAcc_1024(benchmark::State& state
       benchmark::Counter(flops, benchmark::Counter::kIsIterationInvariantRate);
 }
 
+// Multithreaded: report wall time (UseRealTime) so FLOP/s is based on elapsed time,
+// and CPU time summed across all threads (MeasureProcessCPUTime).
 BENCHMARK(BM_RowColParallelInnerTilingRegisterAcc_1024)
-    ->Unit(benchmark::kMillisecond);
+    ->Unit(benchmark::kMillisecond)
+    ->UseRealTime()
+    ->MeasureProcessCPUTime();
 
 BENCHMARK_MAIN();
